@@ -135,6 +135,7 @@ class OledOverlayService : Service() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun getCurtainBaseFlags(focusableForImmersiveBars: Boolean): Int {
         val baseFlags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or

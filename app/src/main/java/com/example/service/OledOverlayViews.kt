@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -237,7 +238,6 @@ class BlackoutCurtainView(
 ) : View(context) {
 
     private val density = context.resources.displayMetrics.density
-    private val scaledDensity = context.resources.displayMetrics.scaledDensity
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var wakeOnSingleTap: Boolean = true
@@ -253,7 +253,11 @@ class BlackoutCurtainView(
     private val hintTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(68, 255, 59, 48)
         textAlign = Paint.Align.CENTER
-        textSize = 12f * scaledDensity
+        textSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            12f,
+            context.resources.displayMetrics
+        )
         typeface = Typeface.MONOSPACE
     }
 
