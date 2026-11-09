@@ -65,10 +65,10 @@
     <string name="section_workflow_guide">FLUXO RÁPIDO COM OPENCAMERA</string>
     <string name="step_1_title">1. Ative o Escudo Flutuante</string>
     <string name="step_1_desc">Inicie o serviço acima ou toque em \"Abrir OpenCamera + Escudo\". O ícone vermelho-noturno ficará discreto no canto escolhido.</string>
-    <string name="step_2_title">2. Configure e Inicie a Gravação</string>
-    <string name="step_2_desc">No OpenCamera, ajuste foco, ISO e inicie seu vídeo, timelapse ou sequência de fotos normalmente.</string>
+    <string name="step_2_title">2. Configure o OpenCamera (+ Disparador Bluetooth)</string>
+    <string name="step_2_desc">No OpenCamera, ajuste foco, ISO e (opcional) ative o \"Modo Imersivo\" nas configurações da GUI. Seu controle remoto Bluetooth continua enviando comandos direto para a câmera.</string>
     <string name="step_3_title">3. Toque no Ícone para Apagar o OLED</string>
-    <string name="step_3_desc">A tela entra em breu absoluto (#000000) com brilho mínimo (0%) sem pausar o OpenCamera em segundo plano. Toque 1 vez em qualquer lugar para voltar instantaneamente.</string>
+    <string name="step_3_desc">A tela entra em breu absoluto (#000000) com brilho mínimo (0%) mantendo o foco de teclas no OpenCamera para o botão Bluetooth disparar fotos normalmente. Toque 1x na tela para voltar.</string>
 
     <string name="notif_channel_name">Proteção OLED em Segundo Plano</string>
     <string name="notif_channel_desc">Mantém o gatilho flutuante e o controle de cortina preta ativos sobre o OpenCamera</string>

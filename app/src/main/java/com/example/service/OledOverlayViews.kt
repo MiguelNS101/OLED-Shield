@@ -8,16 +8,12 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
@@ -229,7 +225,8 @@ class FloatingTriggerBubbleView(
 
 /**
  * Full-screen True-Black (#000000) Curtain View that turns off 100% of OLED pixels
- * and hides both the top status bar icons and bottom navigation bar buttons.
+ * while keeping FLAG_NOT_FOCUSABLE active so OpenCamera retains window focus and
+ * receives 100% of Bluetooth shutter / volume key events directly.
  */
 @SuppressLint("ViewConstructor")
 class BlackoutCurtainView(
@@ -276,15 +273,11 @@ class BlackoutCurtainView(
         invalidate()
     }
 
-    private val enforceImmersiveRunnable = Runnable {
-        if (visibility == VISIBLE) {
-            applyTrueFullScreenImmersive()
-        }
-    }
-
     init {
-        isFocusable = true
-        isFocusableInTouchMode = true
+        // Must remain non-focusable so hardware & Bluetooth shutter keys (VOLUME_DOWN,
+        // VOLUME_UP, CAMERA, ENTER) go directly to OpenCamera underneath!
+        isFocusable = false
+        isFocusableInTouchMode = false
         setBackgroundColor(Color.BLACK)
     }
 
@@ -297,64 +290,15 @@ class BlackoutCurtainView(
         invalidate()
     }
 
-    /**
-     * Hides both top status bar icons and bottom navigation bar buttons using both
-     * modern WindowInsetsController (API 30+) and legacy systemUiVisibility flags.
-     */
-    fun applyTrueFullScreenImmersive() {
-        @Suppress("DEPRECATION")
-        systemUiVisibility = (
-            SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or SYSTEM_UI_FLAG_FULLSCREEN
-                or SYSTEM_UI_FLAG_LOW_PROFILE
-            )
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            windowInsetsController?.let { controller ->
-                controller.systemBarsBehavior =
-                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(
-                    WindowInsets.Type.statusBars()
-                        or WindowInsets.Type.navigationBars()
-                        or WindowInsets.Type.systemBars()
-                        or WindowInsets.Type.captionBar()
-                )
-            }
-        }
-    }
-
     fun onBlackoutEngaged() {
         elapsedSeconds = 0L
         orbitStep = (orbitStep + 1) % 24
         showBriefInitialHint = true
         showDoubleTapReminder = false
-        requestFocus()
-        applyTrueFullScreenImmersive()
-        mainHandler.removeCallbacks(enforceImmersiveRunnable)
-        mainHandler.postDelayed(enforceImmersiveRunnable, 100L)
-        mainHandler.postDelayed(enforceImmersiveRunnable, 400L)
         mainHandler.removeCallbacks(hideInitialHintRunnable)
         // Fade to 100% pure pitch-black (#000000) after 1.5 seconds
         mainHandler.postDelayed(hideInitialHintRunnable, 1500L)
         invalidate()
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (visibility == VISIBLE) {
-            applyTrueFullScreenImmersive()
-        }
-    }
-
-    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
-        super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus && visibility == VISIBLE) {
-            applyTrueFullScreenImmersive()
-        }
     }
 
     fun updateTelemetrySeconds(seconds: Long) {
@@ -375,17 +319,17 @@ class BlackoutCurtainView(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        // Lissajous orbital coordinates so any transient indicator never touches the same pixels
+        // Lissajous orbital coordinates within the visible center region of the overscan canvas
         val angleA = Math.toRadians((orbitStep * 15).toDouble())
         val angleB = Math.toRadians((orbitStep * 25 + 45).toDouble())
-        val orbitX = (w * 0.5f) + (cos(angleA).toFloat() * (w * 0.26f))
-        val orbitY = (h * 0.5f) + (sin(angleB).toFloat() * (h * 0.28f))
+        val orbitX = (w * 0.5f) + (cos(angleA).toFloat() * (w * 0.18f))
+        val orbitY = (h * 0.5f) + (sin(angleB).toFloat() * (h * 0.18f))
 
         if (showBriefInitialHint) {
             val modeText = if (wakeOnSingleTap) {
-                "OLED 0% • TOQUE 1X PARA VOLTAR"
+                "OLED 0% • BLUETOOTH ATIVO • TOQUE 1X P/ VOLTAR"
             } else {
-                "OLED 0% • TOQUE 2X PARA VOLTAR"
+                "OLED 0% • BLUETOOTH ATIVO • TOQUE 2X P/ VOLTAR"
             }
             canvas.drawText(modeText, orbitX, orbitY, hintTextPaint)
         } else if (showDoubleTapReminder) {
@@ -398,14 +342,6 @@ class BlackoutCurtainView(
             val timeStr = String.format("%02d:%02d", mins, secs)
             canvas.drawText(timeStr, orbitX, orbitY + (6f * density), hintTextPaint)
         }
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
-            onWakeRequested()
-            return true
-        }
-        return super.dispatchKeyEvent(event)
     }
 
     @SuppressLint("ClickableViewAccessibility")

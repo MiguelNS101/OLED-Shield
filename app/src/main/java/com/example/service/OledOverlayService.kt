@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.max
 
 class OledOverlayService : Service() {
 
@@ -135,22 +136,53 @@ class OledOverlayService : Service() {
         }
     }
 
+    /**
+     * Keeps FLAG_NOT_FOCUSABLE active so OpenCamera retains window focus and
+     * receives 100% of Bluetooth shutter / Volume key events (KEYCODE_VOLUME_DOWN,
+     * KEYCODE_VOLUME_UP, KEYCODE_CAMERA, KEYCODE_ENTER) while the screen is blacked out.
+     * Uses FLAG_LAYOUT_NO_LIMITS + overscan physical dimensions so the black curtain
+     * extends over the entire physical display including status bar and navigation bar.
+     */
     @Suppress("DEPRECATION")
-    private fun getCurtainBaseFlags(focusableForImmersiveBars: Boolean): Int {
-        val baseFlags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+    private fun getCurtainFullBleedFlags(): Int {
+        return WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR or
             WindowManager.LayoutParams.FLAG_FULLSCREEN or
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
             WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
+    }
 
-        return if (focusableForImmersiveBars) {
-            // Focusable window so Android honors SYSTEM_UI_FLAG_HIDE_NAVIGATION & FULLSCREEN
-            // to hide both top status bar icons and bottom navigation bar buttons.
-            baseFlags
+    /**
+     * Computes physical screen dimensions with overscan margins so that even with
+     * FLAG_NOT_FOCUSABLE, the window is never clamped to the inset frame between
+     * the status bar and bottom navigation bar.
+     */
+    private fun resolveFullBleedCurtainBounds(): IntArray {
+        val rawW: Int
+        val rawH: Int
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            rawW = bounds.width()
+            rawH = bounds.height()
         } else {
-            baseFlags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            val metrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getRealMetrics(metrics)
+            rawW = metrics.widthPixels
+            rawH = metrics.heightPixels
         }
+
+        val maxDim = max(rawW, rawH)
+        val overscan = 320
+        // Returns [x, y, width, height] covering the entire physical panel in any orientation
+        return intArrayOf(
+            -overscan,
+            -overscan,
+            maxDim + (overscan * 2),
+            maxDim + (overscan * 2)
+        )
     }
 
     private fun ensureOverlayViewsCreated() {
@@ -217,16 +249,17 @@ class OledOverlayService : Service() {
         }
 
         if (curtainView == null) {
+            val bounds = resolveFullBleedCurtainBounds()
             val cParams = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
+                bounds[2],
+                bounds[3],
                 getOverlayWindowType(),
-                getCurtainBaseFlags(focusableForImmersiveBars = false),
+                getCurtainFullBleedFlags(),
                 PixelFormat.OPAQUE
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                x = 0
-                y = 0
+                x = bounds[0]
+                y = bounds[1]
                 screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     layoutInDisplayCutoutMode =
@@ -324,12 +357,15 @@ class OledOverlayService : Service() {
             forceSystemMinimum = currentSettings.forceMinimumHardwareBrightness
         )
 
-        // 2. Activate full-screen #000000 curtain with window focus (so top status bar and
-        // bottom navigation buttons are hidden in sticky immersive mode) and brightness = 0.0f
+        // 2. Activate full-screen #000000 curtain with overscan bounds + FLAG_NOT_FOCUSABLE
+        // so OpenCamera keeps focus for Bluetooth shutter remotes while the entire screen is black
+        val bounds = resolveFullBleedCurtainBounds()
         curtainParams?.let { params ->
-            params.flags = getCurtainBaseFlags(focusableForImmersiveBars = true)
-            params.width = WindowManager.LayoutParams.MATCH_PARENT
-            params.height = WindowManager.LayoutParams.MATCH_PARENT
+            params.flags = getCurtainFullBleedFlags()
+            params.x = bounds[0]
+            params.y = bounds[1]
+            params.width = bounds[2]
+            params.height = bounds[3]
             params.screenBrightness = if (currentSettings.forceMinimumHardwareBrightness) {
                 0.0f // Forces minimum hardware backlight/PWM level on the window
             } else {
@@ -337,11 +373,11 @@ class OledOverlayService : Service() {
             }
             curtainView?.let { view ->
                 view.visibility = View.VISIBLE
+                view.onBlackoutEngaged()
                 try {
                     windowManager.updateViewLayout(view, params)
                 } catch (_: Exception) {
                 }
-                view.onBlackoutEngaged()
             }
         }
 
@@ -380,9 +416,8 @@ class OledOverlayService : Service() {
 
         triggerSubtleHaptic()
 
-        // 1. Hide blackout curtain, restore FLAG_NOT_FOCUSABLE, and clear window brightness override
+        // 1. Hide blackout curtain and clear window brightness override
         curtainParams?.let { params ->
-            params.flags = getCurtainBaseFlags(focusableForImmersiveBars = false)
             params.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             curtainView?.let { view ->
                 view.visibility = View.GONE
