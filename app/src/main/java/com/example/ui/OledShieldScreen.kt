@@ -90,87 +90,101 @@ fun OledShieldScreen(
             .fillMaxSize()
             .background(PitchBlack)
     ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = PitchBlack,
-            contentWindowInsets = WindowInsets.safeDrawing
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 620.dp)
-                        .testTag("main_oled_list"),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 12.dp,
-                        bottom = 32.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        TopDarkroomHeader(
-                            isServiceRunning = uiState.isServiceRunning,
-                            isBlackoutActive = uiState.isBlackoutActive
-                        )
-                    }
-
-                    item {
-                        HeroShieldCommandDeck(
-                            uiState = uiState,
-                            onToggleShield = onToggleShield,
-                            onLaunchCameraWithShield = onLaunchCameraWithShield,
-                            onTestBlackoutNow = onTestBlackoutNow
-                        )
-                    }
-
-                    item {
-                        OledTelemetryStrip(uiState = uiState)
-                    }
-
-                    item {
-                        PermissionsReadinessSection(
-                            hasOverlayPermission = uiState.hasOverlayPermission,
-                            hasWriteSettingsPermission = uiState.hasWriteSettingsPermission,
-                            onRequestOverlayPermission = onRequestOverlayPermission,
-                            onRequestWriteSettingsPermission = onRequestWriteSettingsPermission
-                        )
-                    }
-
-                    item {
-                        OledCalibrationSection(
-                            settings = uiState.settings,
-                            onWakeModeChange = onWakeModeChange,
-                            onPureBlackChange = onPureBlackChange,
-                            onForceMinBrightnessChange = onForceMinBrightnessChange,
-                            onHapticChange = onHapticChange,
-                            onIdleOpacityChange = onIdleOpacityChange,
-                            onBubbleSizeChange = onBubbleSizeChange,
-                            onCornerChange = onCornerChange
-                        )
-                    }
-
-                    item {
-                        OpenCameraWorkflowCard()
-                    }
-                }
-            }
-        }
-
-        // Full-Screen In-App Blackout Curtain when testing directly inside the app
-        if (uiState.isInAppBlackoutPreview) {
+        if (uiState.isInAppBlackoutPreview || uiState.isBlackoutActive) {
             InAppBlackoutCurtainOverlay(
                 wakeOnSingleTap = uiState.settings.wakeOnSingleTap,
                 pureBlackZeroPixels = uiState.settings.pureBlackZeroPixels,
                 elapsedSeconds = uiState.blackoutElapsedSeconds,
                 onWakeUp = onExitInAppBlackout
             )
+        } else {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = PitchBlack,
+                contentWindowInsets = WindowInsets.safeDrawing
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 620.dp)
+                            .testTag("main_oled_list"),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 12.dp,
+                            bottom = 32.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item {
+                            TopDarkroomHeader(
+                                isServiceRunning = uiState.isServiceRunning,
+                                isBlackoutActive = uiState.isBlackoutActive
+                            )
+                        }
+
+                        item {
+                            HeroShieldCommandDeck(
+                                uiState = uiState,
+                                onToggleShield = onToggleShield,
+                                onLaunchCameraWithShield = onLaunchCameraWithShield,
+                                onTestBlackoutNow = onTestBlackoutNow
+                            )
+                        }
+
+                        item {
+                            OledTelemetryStrip(uiState = uiState)
+                        }
+
+                        item {
+                            PermissionsReadinessSection(
+                                hasOverlayPermission = uiState.hasOverlayPermission,
+                                hasWriteSettingsPermission = uiState.hasWriteSettingsPermission,
+                                onRequestOverlayPermission = onRequestOverlayPermission,
+                                onRequestWriteSettingsPermission = onRequestWriteSettingsPermission
+                            )
+                        }
+
+                        item {
+                            OledCalibrationSection(
+                                settings = uiState.settings,
+                                onWakeModeChange = onWakeModeChange,
+                                onPureBlackChange = onPureBlackChange,
+                                onForceMinBrightnessChange = onForceMinBrightnessChange,
+                                onHapticChange = onHapticChange,
+                                onIdleOpacityChange = onIdleOpacityChange,
+                                onBubbleSizeChange = onBubbleSizeChange,
+                                onCornerChange = onCornerChange
+                            )
+                        }
+
+                        item {
+                            OpenCameraWorkflowCard()
+                        }
+
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp, bottom = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "OLED SHIELD v${com.example.BuildConfig.VERSION_NAME} (${com.example.BuildConfig.VERSION_CODE}) • GITHUB ACTIONS CI/CD",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = TextSecondary.copy(alpha = 0.6f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

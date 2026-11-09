@@ -44,7 +44,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import android.os.Build
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +66,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -903,6 +909,43 @@ fun InAppBlackoutCurtainOverlay(
     onWakeUp: () -> Unit
 ) {
     BackHandler(onBack = onWakeUp)
+
+    val view = LocalView.current
+
+    DisposableEffect(view) {
+        val applyImmersive = {
+            @Suppress("DEPRECATION")
+            val flags = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    or View.SYSTEM_UI_FLAG_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_LOW_PROFILE
+                )
+            @Suppress("DEPRECATION")
+            view.systemUiVisibility = flags
+            @Suppress("DEPRECATION")
+            view.rootView.systemUiVisibility = flags
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                view.windowInsetsController?.let { controller ->
+                    controller.systemBarsBehavior =
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    controller.hide(
+                        WindowInsets.Type.statusBars()
+                            or WindowInsets.Type.navigationBars()
+                            or WindowInsets.Type.systemBars()
+                            or WindowInsets.Type.captionBar()
+                    )
+                }
+            }
+        }
+
+        applyImmersive()
+        onDispose { }
+    }
 
     var showInitialHint by remember { mutableStateOf(true) }
     var showDoubleTapHint by remember { mutableStateOf(false) }

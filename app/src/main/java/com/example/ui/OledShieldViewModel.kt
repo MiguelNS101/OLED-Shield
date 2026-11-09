@@ -165,7 +165,13 @@ class OledShieldViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun exitInAppBlackoutPreview() {
+    fun exitInAppBlackoutPreview(context: Context? = null) {
+        if (OledRuntimeBridge.isServiceRunning.value && OledRuntimeBridge.isBlackoutActive.value && context != null) {
+            val restoreIntent = Intent(context, OledOverlayService::class.java).apply {
+                action = OledOverlayService.ACTION_RESTORE_SCREEN
+            }
+            context.startService(restoreIntent)
+        }
         if (!_isInAppBlackoutPreview.value) return
         val remainder = OledRuntimeBridge.currentBlackoutElapsedSeconds.value % 5L
         _isInAppBlackoutPreview.value = false

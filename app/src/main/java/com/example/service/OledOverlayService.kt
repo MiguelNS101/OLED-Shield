@@ -135,6 +135,23 @@ class OledOverlayService : Service() {
         }
     }
 
+    private fun getCurtainBaseFlags(focusableForImmersiveBars: Boolean): Int {
+        val baseFlags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR or
+            WindowManager.LayoutParams.FLAG_FULLSCREEN or
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
+
+        return if (focusableForImmersiveBars) {
+            // Focusable window so Android honors SYSTEM_UI_FLAG_HIDE_NAVIGATION & FULLSCREEN
+            // to hide both top status bar icons and bottom navigation bar buttons.
+            baseFlags
+        } else {
+            baseFlags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        }
+    }
+
     private fun ensureOverlayViewsCreated() {
         if (bubbleView == null) {
             val density = resources.displayMetrics.density
@@ -203,16 +220,17 @@ class OledOverlayService : Service() {
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 getOverlayWindowType(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_FULLSCREEN or
-                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                getCurtainBaseFlags(focusableForImmersiveBars = false),
                 PixelFormat.OPAQUE
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
+                x = 0
+                y = 0
                 screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 }
@@ -305,8 +323,12 @@ class OledOverlayService : Service() {
             forceSystemMinimum = currentSettings.forceMinimumHardwareBrightness
         )
 
-        // 2. Activate full-screen #000000 curtain with window brightness override = 0.0f
+        // 2. Activate full-screen #000000 curtain with window focus (so top status bar and
+        // bottom navigation buttons are hidden in sticky immersive mode) and brightness = 0.0f
         curtainParams?.let { params ->
+            params.flags = getCurtainBaseFlags(focusableForImmersiveBars = true)
+            params.width = WindowManager.LayoutParams.MATCH_PARENT
+            params.height = WindowManager.LayoutParams.MATCH_PARENT
             params.screenBrightness = if (currentSettings.forceMinimumHardwareBrightness) {
                 0.0f // Forces minimum hardware backlight/PWM level on the window
             } else {
@@ -314,11 +336,11 @@ class OledOverlayService : Service() {
             }
             curtainView?.let { view ->
                 view.visibility = View.VISIBLE
-                view.onBlackoutEngaged()
                 try {
                     windowManager.updateViewLayout(view, params)
                 } catch (_: Exception) {
                 }
+                view.onBlackoutEngaged()
             }
         }
 
@@ -357,8 +379,9 @@ class OledOverlayService : Service() {
 
         triggerSubtleHaptic()
 
-        // 1. Hide blackout curtain and clear window brightness override
+        // 1. Hide blackout curtain, restore FLAG_NOT_FOCUSABLE, and clear window brightness override
         curtainParams?.let { params ->
+            params.flags = getCurtainBaseFlags(focusableForImmersiveBars = false)
             params.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             curtainView?.let { view ->
                 view.visibility = View.GONE
