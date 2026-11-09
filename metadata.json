@@ -1,0 +1,6 @@
+{
+  "name": "OLED Shield",
+  "description": "Utilitário de cortina preta OLED e redução automática de brilho mínimo com gatilho flutuante para gravações longas e astrofotografia no OpenCamera.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

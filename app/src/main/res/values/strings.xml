@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">OLED Shield</string>
+    <string name="header_subtitle">ANTI-BURN-IN &amp; CORTINA PRETA PARA OPENCAMERA</string>
+    <string name="status_active">ESCUDO ATIVO</string>
+    <string name="status_blackout">TELA PRETA (0% APL)</string>
+    <string name="status_standby">EM ESPERA</string>
+    <string name="status_ready">PRONTO PARA CAPTURA</string>
+
+    <string name="hero_title_active">Gatilho Flutuante Ativo</string>
+    <string name="hero_title_blackout">Cortina Preta OLED Ativada</string>
+    <string name="hero_title_inactive">Escudo Anti-Burn-In Desativado</string>
+    <string name="hero_desc_active">O botão flutuante está sobreposto na tela. Abra o OpenCamera e toque no ícone flutuante para apagar 100% dos pixels mantendo a gravação ativa.</string>
+    <string name="hero_desc_inactive">Proteja seu painel AMOLED durante longas gravações, timelapses e astrofotografia no OpenCamera com breu absoluto (#000000) e brilho mínimo.</string>
+
+    <string name="btn_activate_shield">ATIVAR ESCUDO FLUTUANTE</string>
+    <string name="btn_deactivate_shield">ENCERRAR ESCUDO FLUTUANTE</string>
+    <string name="btn_trigger_blackout_now">ATIVAR TELA PRETA AGORA</string>
+    <string name="btn_open_camera">ABRIR OPENCAMERA + ESCUDO</string>
+    <string name="btn_open_system_camera">ABRIR CÂMERA + ESCUDO</string>
+    <string name="btn_test_in_app_blackout">TESTAR CORTINA PRETA (1 TOQUE)</string>
+
+    <string name="section_permissions">PERMISSÕES DE HARDWARE &amp; SISTEMA</string>
+    <string name="perm_overlay_title">Sobreposição de Tela (Obrigatório)</string>
+    <string name="perm_overlay_granted">Autorizado • Gatilho e cortina sobre o OpenCamera</string>
+    <string name="perm_overlay_missing">Necessário para exibir o ícone flutuante sobre a câmera</string>
+    <string name="perm_brightness_title">Controle de Brilho Mínimo (Recomendado)</string>
+    <string name="perm_brightness_granted">Autorizado • Reduz brilho do sistema para 0/255</string>
+    <string name="perm_brightness_missing">Permite forçar o nível mínimo absoluto do backlight</string>
+    <string name="perm_action_grant">Autorizar</string>
+    <string name="perm_action_ok">Ativo</string>
+
+    <string name="section_oled_settings">CALIBRAÇÃO ANTI-BURN-IN &amp; GATILHO</string>
+    <string name="setting_wake_mode_title">Retomada Instantânea da Tela</string>
+    <string name="setting_wake_single_tap">1 Toque Instantâneo (Padrão)</string>
+    <string name="setting_wake_double_tap">Toque Duplo (Evita Toque no Bolso)</string>
+    <string name="setting_wake_desc">Define como a cortina preta é removida para voltar imediatamente à visão do OpenCamera.</string>
+
+    <string name="setting_pixel_orbit_title">Pixel Orbit &amp; Breu Absoluto</string>
+    <string name="setting_pure_black_mode">100% Breu Absoluto (#000000 Zero Pixels)</string>
+    <string name="setting_orbit_dot_mode">Micro-Indicador Orbital (Move a cada 20s)</string>
+    <string name="setting_pixel_orbit_desc">No modo Breu Absoluto, 100% dos subpixels OLED são desligados. O botão flutuante também aplica micro-deslocamento periódico anti-retenção.</string>
+
+    <string name="setting_bubble_opacity_title">Opacidade do Gatilho em Repouso</string>
+    <string name="setting_bubble_size_title">Tamanho do Gatilho Flutuante</string>
+    <string name="setting_corner_title">Posição Inicial do Gatilho</string>
+    <string name="corner_top_right">Canto Superior Direito</string>
+    <string name="corner_top_left">Canto Superior Esquerdo</string>
+    <string name="corner_bottom_right">Canto Inferior Direito</string>
+    <string name="corner_bottom_left">Canto Inferior Esquerdo</string>
+
+    <string name="setting_auto_dim_hardware_title">Redução de Brilho ao Mínimo Absoluto</string>
+    <string name="setting_auto_dim_hardware_desc">Força brilho 0.0% na janela de sobreposição e reduz o brilho do Android para o nível mínimo (0/255), restaurando ao tocar na tela.</string>
+    <string name="setting_haptic_title">Confirmação Tátil Suave</string>
+    <string name="setting_haptic_desc">Vibração curta ao ativar ou desativar a cortina preta para confirmar a ação sem olhar para a tela.</string>
+
+    <string name="section_telemetry">TELEMETRIA DO PAINEL OLED</string>
+    <string name="telemetry_apl_label">APL EM CORTINA</string>
+    <string name="telemetry_apl_value">0.0%</string>
+    <string name="telemetry_brightness_label">BRILHO ALVO</string>
+    <string name="telemetry_brightness_value">MÍN (0%)</string>
+    <string name="telemetry_saved_brightness_label">BRILHO ATUAL</string>
+    <string name="telemetry_protected_time_label">TEMPO PROTEGIDO</string>
+    <string name="telemetry_sessions_label">ACIONAMENTOS</string>
+
+    <string name="section_workflow_guide">FLUXO RÁPIDO COM OPENCAMERA</string>
+    <string name="step_1_title">1. Ative o Escudo Flutuante</string>
+    <string name="step_1_desc">Inicie o serviço acima ou toque em \"Abrir OpenCamera + Escudo\". O ícone vermelho-noturno ficará discreto no canto escolhido.</string>
+    <string name="step_2_title">2. Configure e Inicie a Gravação</string>
+    <string name="step_2_desc">No OpenCamera, ajuste foco, ISO e inicie seu vídeo, timelapse ou sequência de fotos normalmente.</string>
+    <string name="step_3_title">3. Toque no Ícone para Apagar o OLED</string>
+    <string name="step_3_desc">A tela entra em breu absoluto (#000000) com brilho mínimo (0%) sem pausar o OpenCamera em segundo plano. Toque 1 vez em qualquer lugar para voltar instantaneamente.</string>
+
+    <string name="notif_channel_name">Proteção OLED em Segundo Plano</string>
+    <string name="notif_channel_desc">Mantém o gatilho flutuante e o controle de cortina preta ativos sobre o OpenCamera</string>
+    <string name="notif_title_standby">OLED Shield • Gatilho Flutuante Ativo</string>
+    <string name="notif_title_blackout">OLED Shield • Tela Preta Ativa (0% Brilho)</string>
+    <string name="notif_text_standby">Toque no ícone flutuante para escurecer a tela mantendo o OpenCamera aberto.</string>
+    <string name="notif_text_blackout">Toque na tela para restaurar o brilho e a visão da câmera instantaneamente.</string>
+    <string name="notif_action_blackout">Apagar Tela</string>
+    <string name="notif_action_restore">Restaurar Tela</string>
+    <string name="notif_action_stop">Encerrar</string>
+
+    <string name="in_app_test_hint_single">CORTINA PRETA OLED ATIVA (0% APL • BRILHO MÍNIMO)\nToque 1 vez em qualquer lugar para retomar instantaneamente</string>
+    <string name="in_app_test_hint_double">CORTINA PRETA OLED ATIVA (0% APL • BRILHO MÍNIMO)\nToque 2 vezes rápidas em qualquer lugar para retomar</string>
+</resources>
